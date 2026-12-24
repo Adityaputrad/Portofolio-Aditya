@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aditya Dwi Putra — Portfolio</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Alpine.js via CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    .bg-grid {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body
+  class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-700"
+  x-data="portfolioApp()"
+>
+
+  <!-- Toast Notification -->
+  <div
+    x-show="toast.show"
+    x-cloak
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="opacity-0 translate-y-4"
+    x-transition:enter-end="opacity-100 translate-y-0"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100 translate-y-0"
+    x-transition:leave-end="opacity-0 translate-y-4"
+    class="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl border border-slate-700"
+    role="status"
+  >
+    <svg class="h-5 w-5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span x-text="toast.message"></span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#home" class="flex items-center gap-2.5 group">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white shadow-sm group-hover:bg-indigo-600 transition-colors">
+          ADP
+        </div>
+        <span class="text-sm font-semibold tracking-tight text-slate-900 hidden sm:inline">
+          Aditya Dwi Putra
+        </span>
+      </a>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100/70 p-1">
+        <a href="#about" class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">About</a>
+        <a href="#skills" class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Skills</a>
+        <a href="#experience" class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Experience</a>
+        <a href="#projects" class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Projects</a>
+        <a href="#certifications" class="rounded-full px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900 transition-all">Certifications</a>
+      </div>
+
+      <!-- Desktop CTA & Mobile Toggle -->
+      <div class="flex items-center gap-3">
+        <a
+          href="#contact"
+          class="hidden md:inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 transition-colors shadow-sm"
+        >
+          Contact Me
+        </a>
+        <button
+          @click="mobileMenuOpen = !mobileMenuOpen"
+          class="inline-flex md:hidden items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:text-slate-900"
+          aria-label="Toggle menu"
+        >
+          <svg x-show="!mobileMenuOpen" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg x-show="mobileMenuOpen" x-cloak class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown -->
+    <div x-show="mobileMenuOpen" x-cloak x-transition class="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
+      <a @click="mobileMenuOpen = false" href="#about" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">About</a>
+      <a @click="mobileMenuOpen = false" href="#skills" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Skills</a>
+      <a @click="mobileMenuOpen = false" href="#experience" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Experience</a>
+      <a @click="mobileMenuOpen = false" href="#projects" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Projects</a>
+      <a @click="mobileMenuOpen = false" href="#certifications" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Certifications</a>
+      <a @click="mobileMenuOpen = false" href="#contact" class="block rounded-xl bg-slate-900 px-3 py-2.5 text-center text-sm font-medium text-white">Contact Me</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="relative overflow-hidden bg-grid border-b border-slate-200/70">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        <!-- Left Content -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-600"></span>
+            </span>
+            Open to HR, L&amp;D &amp; Recruitment Opportunities
+          </div>
+
+          <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.1]">
+            Aditya Dwi Putra
+          </h1>
+
+          <p class="text-lg font-medium text-indigo-600 sm:text-xl">
+            English Education Graduate &amp; Aspiring HR Specialist
+          </p>
+
+          <p class="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 lg:mx-0 sm:text-lg">
+            Lulusan Pendidikan Bahasa Inggris Universitas Negeri Surabaya (IPK 3,72/4,00) yang antusias menggabungkan strategi pembelajaran berbasis teknologi (LMS), pengembangan kurikulum, dan kepemimpinan organisasi untuk mendorong pertumbuhan talenta di bidang <span class="font-semibold text-slate-800">Human Resources</span>.
+          </p>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <a
+              href="Aditya_Dwi_Putra_CV_HR_2.pdf"
+              download="Aditya_Dwi_Putra_CV_HR_2.pdf"
+              @click="downloadCV()"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-600 hover:-translate-y-0.5 transition-all"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download CV
+            </a>
+            <a
+              href="#contact"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 transition-all"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              Contact Me
+            </a>
+          </div>
+
+          <!-- Quick Location / Contact Meta -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-4 text-sm text-slate-500">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Bojonegoro, Jawa Timur, Indonesia
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              CEFR B2 (EnglishScore 434)
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Visual Card -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-sm">
+            <div class="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-indigo-500/20 via-slate-200/40 to-sky-400/20 blur-xl"></div>
+            <div class="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-xl">
+              <div class="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
+                <img
+                  src="Aditya Photo_2.jpeg"
+                  alt="Aditya Dwi Putra"
+                  class="h-full w-full object-cover object-top"
+                  onerror="this.src='https://placehold.co/600x750/1e293b/f8fafc?text=Aditya+Dwi+Putra'"
+                />
+              </div>
+              <div class="mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-center border border-slate-100">
+                <div>
+                  <p class="text-lg font-bold text-slate-900">3.72</p>
+                  <p class="text-[11px] font-medium text-slate-500">IPK / 4.00</p>
+                </div>
+                <div class="border-x border-slate-200">
+                  <p class="text-lg font-bold text-slate-900">155+</p>
+                  <p class="text-[11px] font-medium text-slate-500">Siswa Diajar</p>
+                </div>
+                <div>
+                  <p class="text-lg font-bold text-slate-900">23</p>
+                  <p class="text-[11px] font-medium text-slate-500">Tim Dipimpin</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Me Section -->
+  <section id="about" class="py-16 sm:py-24 bg-white">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row gap-12 lg:items-start">
+        <!-- Title Column -->
+        <div class="lg:w-1/3 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">About Me</p>
+          <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Ringkasan &amp; Latar Belakang
+          </h2>
+          <p class="text-sm text-slate-500">
+            Berfokus pada komunikasi efektif, pengembangan program pelatihan, dan efisiensi administrasi berbasis data.
+          </p>
+        </div>
+
+        <!-- Content Column -->
+        <div class="lg:w-2/3 space-y-6">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-6 sm:p-8 leading-relaxed text-slate-700 space-y-4">
+            <p>
+              Saya adalah lulusan <strong>Sarjana Pendidikan (S.Pd) Pendidikan Bahasa Inggris</strong> dari <strong>Universitas Negeri Surabaya</strong> (Agu 2022 – Jul 2026) dengan IPK <strong>3,72/4,00</strong>. Berpengalaman merancang pembelajaran, media, dan asesmen untuk sekitar <strong>155 siswa</strong>, serta memimpin departemen komunikasi di organisasi mahasiswa dengan <strong>23 anggota</strong>.
+            </p>
+            <p>
+              Memiliki kemampuan komunikasi, dokumentasi, koordinasi, dan pemecahan masalah yang baik, cepat belajar, serta mudah beradaptasi. Saat ini saya fokus mengembangkan karier di bidang <strong>Human Resources (HR)</strong>, khususnya pada area <strong>Training &amp; Development</strong>, <strong>Recruitment</strong>, atau <strong>HR Administration</strong>.
+            </p>
+          </div>
+
+          <!-- Education Card -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-indigo-200 transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
+              <div>
+                <span class="inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 mb-2">
+                  Pendidikan
+                </span>
+                <h3 class="text-lg font-bold text-slate-900">Universitas Negeri Surabaya (UNESA)</h3>
+                <p class="text-sm font-medium text-slate-600">Sarjana Pendidikan (S.Pd) — Pendidikan Bahasa Inggris • IPK 3,72/4,00</p>
+              </div>
+              <span class="inline-flex shrink-0 items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                Agu 2022 – Jul 2026
+              </span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <svg class="h-4 w-4 text-indigo-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+                </svg>
+                <span>
+                  <strong>Skripsi:</strong> <em>"Improving Students' Reading Comprehension Through a Flipped Classroom at Senior High School"</em> (diterbitkan di <strong>Jurnal Pustaka Nusantara Multidisiplin / JPNM</strong> Vol. 4 No. 3, Juli 2026).
+                </span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="h-4 w-4 text-indigo-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+                </svg>
+                <span>
+                  <strong>Mata Kuliah Relevan:</strong> ESP Program Design, ESP Assessment, ELT Assessment, LMS for ELT.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Core Interests Grid -->
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 hover:shadow-md transition-all">
+              <div class="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">Training &amp; Development</h4>
+              <p class="mt-1 text-xs text-slate-500">Perancangan modul, LMS, dan evaluasi kompetensi.</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 hover:shadow-md transition-all">
+              <div class="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">Recruitment &amp; People</h4>
+              <p class="mt-1 text-xs text-slate-500">Komunikasi interpersonal, asesmen, dan kolaborasi tim.</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 hover:shadow-md transition-all">
+              <div class="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">HR Admin &amp; Data</h4>
+              <p class="mt-1 text-xs text-slate-500">Dokumentasi rapi, pelaporan, dan analisis data dasar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="py-16 sm:py-24 bg-slate-50 border-y border-slate-200/70">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">Skills &amp; Tools</p>
+        <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          Keahlian Teknis &amp; Interpersonal
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          Kombinasi penguasaan tools digital, manajemen pembelajaran, serta kemampuan komunikasi dan administrasi.
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <!-- Hard Skills -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Hard Skills &amp; Tools</h3>
+              <p class="text-xs text-slate-500">Teknologi, HR, dan Perangkat Kerja</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <template x-for="skill in hardSkills" :key="skill">
+              <span class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 transition-colors cursor-default" x-text="skill"></span>
+            </template>
+          </div>
+        </div>
+
+        <!-- Soft Skills -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Soft Skills</h3>
+              <p class="text-xs text-slate-500">Komunikasi, Kolaborasi &amp; Manajemen</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <template x-for="skill in softSkills" :key="skill">
+              <span class="inline-flex items-center rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-2 text-sm font-medium text-indigo-800 hover:border-indigo-300 hover:bg-indigo-100 transition-colors cursor-default" x-text="skill"></span>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience Section -->
+  <section id="experience" class="py-16 sm:py-24 bg-white">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">Experience</p>
+          <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Pengalaman Kerja &amp; Organisasi
+          </h2>
+        </div>
+
+        <!-- Filter Tabs with Alpine.js -->
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 self-start sm:self-auto">
+          <button
+            @click="expFilter = 'all'"
+            :class="expFilter === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            class="rounded-lg px-4 py-1.5 text-sm font-medium transition-all"
+          >
+            Semua
+          </button>
+          <button
+            @click="expFilter = 'work'"
+            :class="expFilter === 'work' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            class="rounded-lg px-4 py-1.5 text-sm font-medium transition-all"
+          >
+            Kerja
+          </button>
+          <button
+            @click="expFilter = 'org'"
+            :class="expFilter === 'org' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            class="rounded-lg px-4 py-1.5 text-sm font-medium transition-all"
+          >
+            Organisasi
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <template x-for="item in filteredExperiences" :key="item.title + item.period">
+          <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-indigo-300 hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span
+                :class="item.type === 'work' ? 'bg-indigo-50 text-indigo-700 border-indigo-100' : 'bg-emerald-50 text-emerald-700 border-emerald-100'"
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                x-text="item.type === 'work' ? 'Pengalaman Kerja' : 'Organisasi'"
+              ></span>
+              <span class="text-xs font-medium text-slate-500" x-text="item.period"></span>
+            </div>
+
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors" x-text="item.role"></h3>
+            <p class="mt-1 text-sm font-medium text-slate-600" x-text="item.title + ' • ' + item.location"></p>
+
+            <ul class="mt-4 space-y-2 text-sm text-slate-600 flex-1">
+              <template x-for="point in item.points" :key="point">
+                <li class="flex items-start gap-2">
+                  <span class="mt-2 h-1.5 w-1.5 rounded-full bg-indigo-400 shrink-0"></span>
+                  <span x-text="point"></span>
+                </li>
+              </template>
+            </ul>
+          </article>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects & Publications Section -->
+  <section id="projects" class="py-16 sm:py-24 bg-slate-50 border-t border-slate-200/70">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-10 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">Projects &amp; Publications</p>
+        <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          Karya Akademik &amp; Proyek Pilihan
+        </h2>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Project 1: English for Barista -->
+        <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:border-indigo-300 hover:shadow-lg transition-all duration-200">
+          <div class="bg-gradient-to-br from-slate-900 to-indigo-900 p-6 text-white flex items-center justify-between">
+            <div>
+              <span class="inline-block rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold backdrop-blur-sm">
+                ESP Textbook • 2025
+              </span>
+              <h3 class="mt-3 text-2xl font-bold">English for Barista</h3>
+            </div>
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-indigo-200">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+          </div>
+          <div class="p-6 flex flex-col flex-1 justify-between space-y-5">
+            <p class="text-sm leading-relaxed text-slate-600">
+              Menulis bersama buku ajar <em>English for Specific Purposes (ESP)</em> 6 unit (tim 6 penulis, Universitas Negeri Surabaya) tentang komunikasi layanan kafe. Mencakup analisis kebutuhan, pengembangan kurikulum, materi listening/speaking/vocabulary, glosarium, serta rubrik penilaian dan checklist evaluasi.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">6 Unit Lengkap</span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">Curriculum Design</span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">Assessment Rubric</span>
+            </div>
+            <button
+              @click="openModal('barista')"
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors w-fit"
+            >
+              Lihat Daftar Unit &amp; Detail
+              <svg class="h-4 w-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- Project 2: Research Article -->
+        <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:border-indigo-300 hover:shadow-lg transition-all duration-200">
+          <div class="bg-gradient-to-br from-indigo-600 to-sky-700 p-6 text-white flex items-center justify-between">
+            <div>
+              <span class="inline-block rounded-md bg-white/20 px-2.5 py-1 text-xs font-semibold backdrop-blur-sm">
+                Jurnal JPNM • Juli 2026
+              </span>
+              <h3 class="mt-3 text-2xl font-bold leading-snug">Flipped Classroom Research</h3>
+            </div>
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-white">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+          </div>
+          <div class="p-6 flex flex-col flex-1 justify-between space-y-5">
+            <p class="text-sm leading-relaxed text-slate-600">
+              Artikel berjudul <em>"Improving Students' Reading Comprehension through the Flipped Classroom Model in Senior High School"</em> (terbit di <strong>JPNM Vol. 4 No. 3, Juli 2026</strong>, e-ISSN 2987-2731). Penelitian kuasi-eksperimen pada 65 siswa SMAN 1 Baureno dengan hasil peningkatan skor signifikan (<em>p</em> &lt; 0,001; Cohen's <em>d</em> = 0,743).
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">65 Sampel Siswa</span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">Google Classroom LMS</span>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">Quantitative Analysis</span>
+            </div>
+            <button
+              @click="openModal('research')"
+              class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors w-fit"
+            >
+              Lihat Ringkasan Hasil Riset
+              <svg class="h-4 w-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Certifications Section -->
+  <section id="certifications" class="py-16 sm:py-24 bg-white border-t border-slate-200/70">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-10 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">Certifications</p>
+        <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          Sertifikasi &amp; Pelatihan
+        </h2>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        <div class="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-6 hover:bg-white hover:border-indigo-300 hover:shadow-md transition-all">
+          <button
+            @click="openCertModal('HR Introduction 48 - Aditya Dwi Putra_page-0001.jpg', 'Webinar HR Introduction — Quantum HR Indonesia')"
+            class="mb-4 block w-full overflow-hidden rounded-xl border border-slate-200 bg-white group focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <img
+              src="HR Introduction 48 - Aditya Dwi Putra_page-0001.jpg"
+              alt="Sertifikat Webinar HR Introduction"
+              class="h-40 w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              onerror="this.src='https://placehold.co/600x400/eef2ff/4338ca?text=Sertifikat+HR+Introduction'"
+            />
+          </button>
+          <span class="inline-block w-fit rounded-md bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-700 mb-3">
+            26 Nov 2026
+          </span>
+          <h3 class="text-base font-bold text-slate-900">Webinar HR Introduction</h3>
+          <p class="mt-1 text-sm font-medium text-slate-600">Quantum HR Indonesia</p>
+          <p class="mt-3 text-xs text-slate-500 leading-relaxed flex-1">
+            No. Sertifikat: 708/SRT/QHR/XI/2026. Materi meliputi HR Definition, HR Practices Evolution, Maturity Model, Framework, dan Part of HR.
+          </p>
+          <button
+            @click="openCertModal('HR Introduction 48 - Aditya Dwi Putra_page-0001.jpg', 'Webinar HR Introduction — Quantum HR Indonesia')"
+            class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors w-fit"
+          >
+            Lihat Sertifikat &rarr;
+          </button>
+        </div>
+
+        <div class="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-6 hover:bg-white hover:border-indigo-300 hover:shadow-md transition-all">
+          <button
+            @click="openCertModal('Event SCM-Aditya Dwi Putra_page-0001.jpg', 'Supply Chain Management — Dibimbing')"
+            class="mb-4 block w-full overflow-hidden rounded-xl border border-slate-200 bg-white group focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <img
+              src="Event SCM-Aditya Dwi Putra_page-0001.jpg"
+              alt="Sertifikat Supply Chain Management"
+              class="h-40 w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              onerror="this.src='https://placehold.co/600x400/1e293b/f8fafc?text=Sertifikat+SCM+Dibimbing'"
+            />
+          </button>
+          <span class="inline-block w-fit rounded-md bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 mb-3">
+            8 Des 2026
+          </span>
+          <h3 class="text-base font-bold text-slate-900">Supply Chain Management</h3>
+          <p class="mt-1 text-sm font-medium text-slate-600">Dibimbing (Online Free Class)</p>
+          <p class="mt-3 text-xs text-slate-500 leading-relaxed flex-1">
+            Sertifikat apresiasi partisipasi aktif dalam kelas daring pengenalan manajemen rantai pasok (Supply Chain Management).
+          </p>
+          <button
+            @click="openCertModal('Event SCM-Aditya Dwi Putra_page-0001.jpg', 'Supply Chain Management — Dibimbing')"
+            class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors w-fit"
+          >
+            Lihat Sertifikat &rarr;
+          </button>
+        </div>
+
+        <div class="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-6 hover:bg-white hover:border-indigo-300 hover:shadow-md transition-all">
+          <button
+            @click="openCertModal('EnglishScore_Certificate_page-0001.jpg', 'EnglishScore Core Skills — British Council (Hlm. 1)')"
+            class="mb-4 block w-full overflow-hidden rounded-xl border border-slate-200 bg-white group focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <img
+              src="EnglishScore_Certificate_page-0001.jpg"
+              alt="Sertifikat EnglishScore Core Skills British Council"
+              class="h-40 w-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+              onerror="this.src='https://placehold.co/600x400/ecfdf5/047857?text=EnglishScore+434+(CEFR+B2)'"
+            />
+          </button>
+          <span class="inline-block w-fit rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 mb-3">
+            06 Jul 2026
+          </span>
+          <h3 class="text-base font-bold text-slate-900">EnglishScore Core Skills</h3>
+          <p class="mt-1 text-sm font-medium text-slate-600">British Council &bull; Endorsed by UNESA</p>
+          <p class="mt-3 text-xs text-slate-500 leading-relaxed flex-1">
+            Skor <strong>434</strong> — <strong>CEFR B2 (Upper Intermediate)</strong>, setara IELTS 5.5. Grammar 467, Vocabulary 467, Reading 367, Listening 436. Kode verifikasi: <span class="font-mono font-medium text-slate-700">85d75f51a1cc</span>.
+          </p>
+          <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button
+              @click="openCertModal('EnglishScore_Certificate_page-0001.jpg', 'EnglishScore Core Skills — British Council (Hlm. 1)')"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors w-fit"
+            >
+              Lihat Hlm. 1 &rarr;
+            </button>
+            <button
+              @click="openCertModal('EnglishScore_Certificate_page-0002.jpg', 'EnglishScore Core Skills — Verifikasi & Skala CEFR (Hlm. 2)')"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-700 transition-colors w-fit"
+            >
+              Lihat Hlm. 2 &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-16 sm:py-24 bg-slate-900 text-white">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-xs font-bold uppercase tracking-widest text-indigo-400">Get In Touch</p>
+      <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        Mari Berkolaborasi &amp; Terhubung
+      </h2>
+      <p class="mx-auto mt-4 max-w-xl text-sm sm:text-base text-slate-300 leading-relaxed">
+        Saya terbuka untuk peluang karier penuh waktu, magang, maupun diskusi seputar Human Resources, Learning &amp; Development, dan komunikasi profesional.
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+        <a
+          href="mailto:padityaa4@gmail.com"
+          class="inline-flex items-center gap-2.5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-colors shadow-lg shadow-indigo-950/50"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          padityaa4@gmail.com
+        </a>
+
+        <button
+          @click="copyText('padityaa4@gmail.com', 'Email berhasil disalin!')"
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition-colors"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Salin Email
+        </button>
+
+        <a
+          href="https://wa.me/6282144099040"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-5 py-3 text-sm font-medium text-slate-200 hover:bg-emerald-600 hover:border-emerald-500 hover:text-white transition-colors"
+        >
+          WhatsApp (+62 821-4409-9040)
+        </a>
+      </div>
+
+      <div class="mt-12 border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <p>&copy; 2026 Aditya Dwi Putra. All rights reserved.</p>
+        <p>Built with HTML, Tailwind CSS &amp; Alpine.js</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Project Detail Modal -->
+  <div
+    x-show="modalOpen"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+    @keydown.escape.window="modalOpen = false"
+  >
+    <div
+      @click.away="modalOpen = false"
+      x-transition
+      :class="activeModal === 'barista' ? 'max-w-2xl' : 'max-w-lg'"
+      class="w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl border border-slate-200"
+    >
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 class="text-xl font-bold text-slate-900" x-text="activeModal === 'barista' ? 'Detail Buku: English for Barista (2025)' : 'Ringkasan Riset: Flipped Classroom (2026)'"></h3>
+        <button @click="modalOpen = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Barista Content -->
+      <div x-show="activeModal === 'barista'" class="space-y-4 text-sm text-slate-600">
+        <p>Buku ajar ESP 6 unit untuk komunikasi praktis barista dan pelanggan:</p>
+        <ol class="list-decimal list-inside space-y-1.5 bg-slate-50 rounded-xl p-4 border border-slate-200">
+          <li><strong>Unit 1:</strong> It All Starts with Hello (Greeting, Leave-taking &amp; Thanking)</li>
+          <li><strong>Unit 2:</strong> Directions (Asking &amp; Giving Directions)</li>
+          <li><strong>Unit 3:</strong> Coffee Talk (Discussing Coffee Characteristics)</li>
+          <li><strong>Unit 4:</strong> What Beverage Is It? (Ingredients &amp; Requests/Feedback)</li>
+          <li><strong>Unit 5:</strong> Perfect Picks and Tasty Tips (Menu Recommendations)</li>
+          <li><strong>Unit 6:</strong> Here is the Bill! (Handling Cash &amp; QRIS Payments)</li>
+        </ol>
+
+        <!-- Sample Pages Gallery -->
+        <div class="pt-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+            Pratinjau Halaman Buku (Klik untuk Memperbesar)
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <template x-for="page in baristaPages" :key="page.src">
+              <button
+                @click="openCertModal(page.src, page.title)"
+                class="group overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-indigo-400 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <img
+                  :src="page.src"
+                  :alt="page.title"
+                  class="aspect-[3/4] w-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                  onerror="this.src='https://placehold.co/300x400/eef2ff/4338ca?text=Preview'"
+                />
+                <p class="truncate px-2 py-1.5 text-[10px] font-medium text-slate-600 group-hover:text-indigo-700" x-text="page.label"></p>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research Content -->
+      <div x-show="activeModal === 'research'" class="space-y-3 text-sm text-slate-600">
+        <p>Publikasi di <strong>Jurnal Pustaka Nusantara Multidisiplin (JPNM)</strong> Vol. 4 No. 3, Juli 2026 (e-ISSN 2987-2731).</p>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="rounded-xl bg-indigo-50 p-3 border border-indigo-100">
+            <p class="text-xs text-indigo-700 font-medium">Kelompok Eksperimen (n=32)</p>
+            <p class="text-lg font-bold text-slate-900">81,56 &rarr; 88,28</p>
+            <p class="text-xs text-slate-500">Naik +6,72 poin (p &lt; 0,001)</p>
+          </div>
+          <div class="rounded-xl bg-slate-100 p-3 border border-slate-200">
+            <p class="text-xs text-slate-600 font-medium">Kelompok Kontrol (n=33)</p>
+            <p class="text-lg font-bold text-slate-900">81,21 &rarr; 83,18</p>
+            <p class="text-xs text-slate-500">Naik +1,97 poin (p = 0,125)</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 pt-1">
+          Uji <em>independent-samples t-test</em> menunjukkan perbedaan signifikan pada nilai post-test (<strong>p = 0,004</strong>) dengan ukuran efek sedang (<strong>Cohen's d = 0,743</strong>).
+        </p>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button @click="modalOpen = false" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 transition-colors">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Image Lightbox Modal -->
+  <div
+    x-show="certModalOpen"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm"
+    @keydown.escape.window="certModalOpen = false"
+  >
+    <div
+      @click.away="certModalOpen = false"
+      x-transition
+      class="w-full max-w-3xl rounded-2xl bg-white p-4 sm:p-6 shadow-2xl border border-slate-200"
+    >
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900" x-text="activeCert.title"></h3>
+        <button @click="certModalOpen = false" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+        <img
+          :src="activeCert.src"
+          :alt="activeCert.title"
+          class="max-h-[70vh] w-full object-contain mx-auto"
+          onerror="this.src='https://placehold.co/900x600/f1f5f9/334155?text=Letakkan+File+Gambar+Sertifikat+di+Folder+yang+Sama'"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Alpine.js State & Logic -->
+  <script>
+    function portfolioApp() {
+      return {
+        mobileMenuOpen: false,
+        expFilter: 'all',
+        modalOpen: false,
+        activeModal: '',
+        certModalOpen: false,
+        activeCert: { src: '', title: '' },
+        toast: { show: false, message: '' },
+
+        baristaPages: [
+          { src: 'English for Barista_compressed_page-0001.jpg', label: 'Cover', title: 'English for Barista — Sampul Buku' },
+          { src: 'English for Barista_compressed_page-0004.jpg', label: 'Scope & Seq (i)', title: 'English for Barista — Scope and Sequence (Hlm. i)' },
+          { src: 'English for Barista_compressed_page-0005.jpg', label: 'Scope & Seq (ii)', title: 'English for Barista — Scope and Sequence (Hlm. ii)' },
+          { src: 'English for Barista_compressed_page-0006.jpg', label: 'Daftar Isi (iii)', title: 'English for Barista — Table of Contents (Hlm. iii)' },
+          { src: 'English for Barista_compressed_page-0007.jpg', label: 'Unit 1 (p. 1)', title: 'English for Barista — Unit 1: It All Starts with Hello (Hlm. 1)' },
+          { src: 'English for Barista_compressed_page-0008.jpg', label: 'Unit 1 (p. 2)', title: 'English for Barista — Unit 1: It All Starts with Hello (Hlm. 2)' },
+        ],
+
+        hardSkills: [
+          'Learning Management Systems (LMS)',
+          'Training & Development',
+          'Event Management',
+          'Performance Management',
+          'Data Analysis',
+          'Microsoft Word',
+          'Microsoft Excel',
+          'Microsoft PowerPoint',
+          'Microsoft Teams',
+          'Canva',
+        ],
+
+        softSkills: [
+          'Bahasa Inggris (CEFR B2)',
+          'Administrasi',
+          'Dokumentasi',
+          'Public Speaking',
+          'Pemecahan Masalah',
+          'Komunikasi Efektif',
+          'Manajemen Waktu',
+          'Adaptabilitas',
+          'Koordinasi',
+          'Kerja Sama Tim',
+        ],
+
+        experiences: [
+          {
+            type: 'work',
+            role: 'Guru Bahasa Inggris (PLP)',
+            title: 'SMKN 1 Bojonegoro',
+            location: 'Bojonegoro',
+            period: 'Feb 2025 – Mei 2025',
+            points: [
+              'Mengajar dua kelas Perhotelan (~60 siswa), merancang materi, media, dan evaluasi sesuai kebutuhan peserta.',
+              'Berkoordinasi dengan guru pamong dalam perencanaan kegiatan, administrasi, dan dokumentasi pembelajaran.',
+              'Menginisiasi dan menyelenggarakan edukasi pencegahan penyalahgunaan narkoba bagi siswa.',
+            ],
+          },
+          {
+            type: 'work',
+            role: 'Guru Bahasa Inggris (PLP)',
+            title: 'SMAN 1 Baureno',
+            location: 'Bojonegoro',
+            period: 'Sep 2024 – Des 2024',
+            points: [
+              'Mengajar tiga kelas XI (~95 siswa), merancang materi dan media pembelajaran, serta menilai hasil belajar.',
+              'Mengelola administrasi dan dokumentasi pembelajaran bersama guru pamong.',
+            ],
+          },
+          {
+            type: 'org',
+            role: 'Ketua Departemen Kominfo',
+            title: 'FKMB UNESA',
+            location: 'Surabaya',
+            period: 'Apr 2024 – Mei 2025',
+            points: [
+              'Memimpin 23 anggota: pembagian tugas, pemberian arahan, dan pemantauan kinerja.',
+              'Merancang dan mengawasi 7 program kerja komunikasi, publikasi, dan media beserta pelaporannya.',
+              'Berkoordinasi lintas departemen untuk publikasi dan dokumentasi kegiatan organisasi.',
+            ],
+          },
+        ],
+
+        get filteredExperiences() {
+          if (this.expFilter === 'all') return this.experiences;
+          return this.experiences.filter((item) => item.type === this.expFilter);
+        },
+
+        openModal(type) {
+          this.activeModal = type;
+          this.modalOpen = true;
+        },
+
+        openCertModal(src, title) {
+          this.activeCert = { src, title };
+          this.certModalOpen = true;
+        },
+
+        showToast(msg) {
+          this.toast.message = msg;
+          this.toast.show = true;
+          setTimeout(() => {
+            this.toast.show = false;
+          }, 2800);
+        },
+
+        copyText(text, successMsg) {
+          const el = document.createElement('textarea');
+          el.value = text;
+          el.setAttribute('readonly', '');
+          el.style.position = 'absolute';
+          el.style.left = '-9999px';
+          document.body.appendChild(el);
+          el.select();
+          try {
+            document.execCommand('copy');
+            this.showToast(successMsg);
+          } catch (e) {
+            this.showToast('Gagal menyalin teks.');
+          }
+          document.body.removeChild(el);
+        },
+
+        downloadCV() {
+          this.showToast('Mengunduh Aditya_Dwi_Putra_CV_HR_2.pdf...');
+        },
+      };
+    }
+  </script>
+</body>
+</html>
